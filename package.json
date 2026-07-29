@@ -1,0 +1,13 @@
+{
+  "name": "solana-radar-x-mongo-bridge",
+  "version": "1.0.0",
+  "description": "Minimal HTTPS bridge in front of MongoDB Atlas - replaces the retired Atlas Data API so Cloudflare Workers can read/write Mongo",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongodb": "^6.8.0"
+  }
+}
