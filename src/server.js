@@ -2,7 +2,7 @@ const express = require('express');
 const { MongoClient } = require('mongodb');
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '25mb' }));
 
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI;
@@ -81,6 +81,36 @@ app.post('/find', requireApiKey, async (req, res) => {
     res.json({ documents });
   } catch (err) {
     console.error('[bridge] find error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/insertMany', requireApiKey, async (req, res) => {
+  try {
+    const { collection, documents } = req.body;
+    if (!Array.isArray(documents) || documents.length === 0) {
+      return res.json({ insertedCount: 0 });
+    }
+    const database = await getDb();
+    const result = await database.collection(collection).insertMany(documents, { ordered: false });
+    res.json({ insertedCount: result.insertedCount });
+  } catch (err) {
+    console.error('[bridge] insertMany error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/bulkWrite', requireApiKey, async (req, res) => {
+  try {
+    const { collection, operations } = req.body;
+    if (!Array.isArray(operations) || operations.length === 0) {
+      return res.json({ modifiedCount: 0 });
+    }
+    const database = await getDb();
+    const result = await database.collection(collection).bulkWrite(operations, { ordered: false });
+    res.json({ modifiedCount: result.modifiedCount, matchedCount: result.matchedCount });
+  } catch (err) {
+    console.error('[bridge] bulkWrite error:', err.message);
     res.status(500).json({ error: err.message });
   }
 });
