@@ -115,6 +115,41 @@ app.post('/bulkWrite', requireApiKey, async (req, res) => {
   }
 });
 
+app.post('/count', requireApiKey, async (req, res) => {
+  try {
+    const { collection, filter } = req.body;
+    const database = await getDb();
+    const count = await database.collection(collection).countDocuments(filter || {});
+    res.json({ count });
+  } catch (err) {
+    console.error('[bridge] count error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/dbstats', requireApiKey, async (req, res) => {
+  try {
+    const database = await getDb();
+    const stats = await database.command({ dbStats: 1 });
+    res.json({ storageSize: stats.storageSize, dataSize: stats.dataSize });
+  } catch (err) {
+    console.error('[bridge] dbstats error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/aggregate', requireApiKey, async (req, res) => {
+  try {
+    const { collection, pipeline } = req.body;
+    const database = await getDb();
+    const results = await database.collection(collection).aggregate(pipeline || []).toArray();
+    res.json({ results });
+  } catch (err) {
+    console.error('[bridge] aggregate error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`[bridge] listening on port ${PORT}`);
 });
